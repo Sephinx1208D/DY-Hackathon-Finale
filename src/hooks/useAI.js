@@ -13,43 +13,60 @@ export function useAI(user, noteId) {
   }, [noteId])
 
   const fetchHistory = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('ai_history')
       .select('*')
       .eq('note_id', noteId)
       .order('created_at', { ascending: false })
-
-    if (!error) setHistory(data || [])
+    setHistory(data || [])
   }
 
-  const ask = async (prompt, noteContent, mode = "chat") => {
-    if (!prompt.trim() && mode === "chat") return toast.error('Enter a prompt')
+  const ask = async (prompt, noteContent, mode = 'chat') => {
+    if (!prompt?.trim()) return
     setLoading(true)
-    const toastId = toast.loading('Consulting Gemini...')
+    const toastId = toast.loading('Thinking...')
 
-    const systemContext = `You are Notiq AI, a professional minimalist assistant. 
-    Current Note Content: "${noteContent || 'Empty'}"
-    Mode: ${mode}. If mode is 'summarize', be concise. If 'fix', only return corrected text.`
+    const modeInstructions = {
+      chat: 'Answer the user question helpfully and concisely.',
+      summarize: 'Summarize the note content in 3-5 bullet points. Be concise.',
+      fix: 'Fix grammar and clarity of the note content. Return only the corrected text.',
+      expand: 'Expand and enrich the note content with more detail.',
+    }
 
-    const fullPrompt = `${systemContext}\n\nUser Request: ${prompt}`
+    const fullPrompt = `You are Notiq AI — a smart, concise writing assistant built into a note-taking app.
+${noteContent ? `\nNote content:\n"""\n${noteContent}\n"""` : ''}
+\nInstruction: ${modeInstructions[mode] || modeInstructions.chat}
+\nUser: ${prompt}`
 
     try {
       const response = await getGeminiResponse(fullPrompt)
-
+      if (response.startsWith('Error:')) {
+        toast.error('AI failed. Check your API key.', { id: toastId })
+        setLoading(false)
+        return null
+      }
       const { data, error } = await supabase
         .from('ai_history')
         .insert({ user_id: user.id, note_id: noteId, prompt: prompt || mode, response })
         .select().single()
-
       if (!error) setHistory(prev => [data, ...prev])
-      toast.success('AI updated', { id: toastId })
+      toast.success('Done', { id: toastId })
       return response
-    } catch (err) {
-      toast.error('AI error', { id: toastId })
+    } catch {
+      toast.error('Something went wrong', { id: toastId })
+      return null
     } finally {
       setLoading(false)
     }
   }
 
-  return { history, loading, ask }
+  const clearHistory = async () => {
+    const { error } = await supabase
+      .from('ai_history')
+      .delete()
+      .eq('note_id', noteId)
+    if (!error) { setHistory([]); toast.success('History cleared') }
+  }
+
+  return { history, loading, ask, clearHistory }
 }

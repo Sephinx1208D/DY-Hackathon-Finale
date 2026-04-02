@@ -38,35 +38,39 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-5">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50/60 via-white to-blue-50/40 flex flex-col items-center justify-center px-5 relative overflow-hidden">
+
+      {/* Ambient blobs */}
+      <div className="absolute top-10 left-1/3 w-72 h-72 bg-sky-200/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 right-1/3 w-64 h-64 bg-blue-200/15 rounded-full blur-3xl pointer-events-none" />
 
       {/* Logo */}
       <div
-        className="flex items-center gap-2 mb-8 cursor-pointer"
+        className="flex items-center gap-2.5 mb-8 cursor-pointer group"
         onClick={() => navigate('/')}
       >
-        <div className="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center">
+        <div className="w-9 h-9 bg-gradient-to-br from-sky-400 to-sky-600 rounded-xl flex items-center justify-center shadow-lg shadow-sky-400/30 group-hover:shadow-sky-400/50 group-hover:scale-105 transition-all duration-200">
           <PenLine size={15} className="text-white" />
         </div>
-        <span className="text-xl font-semibold text-gray-900 font-['Poppins']">Notiq</span>
+        <span className="text-xl font-semibold text-gray-900 font-['Poppins'] tracking-tight">Notiq</span>
       </div>
 
       {/* Card */}
       <form
         onSubmit={e => { e.preventDefault(); handleAuth() }}
-        className="w-full max-w-sm bg-white border border-gray-200 rounded-2xl p-7 shadow-sm"
+        className="w-full max-w-sm bg-white/80 backdrop-blur-xl border border-white/70 rounded-3xl p-7 shadow-2xl shadow-sky-100/40 ring-1 ring-gray-100/40"
       >
         {/* Tabs */}
-        <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
+        <div className="flex bg-gray-100/80 rounded-2xl p-1 mb-6">
           {['Sign In', 'Sign Up'].map((tab, i) => (
             <button
               type="button"
               key={tab}
               onClick={() => { setIsLogin(i === 0); setEmail(''); setPassword('') }}
-              className={`flex-1 text-sm font-medium py-2 rounded-lg transition-all duration-200 ${
+              className={`flex-1 text-sm font-medium py-2.5 rounded-xl transition-all duration-200 ${
                 (isLogin ? i === 0 : i === 1)
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-100/60'
+                  : 'text-gray-400 hover:text-gray-600'
               }`}
             >
               {tab}
@@ -91,7 +95,7 @@ export default function AuthPage() {
             placeholder="you@example.com"
             autoComplete="email"
             required
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-400 transition-all duration-200 bg-gray-50 focus:bg-white"
+            className="w-full border border-gray-200/80 rounded-2xl px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-300 transition-all duration-200 bg-white/60 backdrop-blur-sm focus:bg-white hover:border-gray-300"
           />
         </div>
 
@@ -106,12 +110,12 @@ export default function AuthPage() {
               placeholder="••••••••"
               autoComplete={isLogin ? 'current-password' : 'new-password'}
               required
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-400 transition-all duration-200 bg-gray-50 focus:bg-white pr-11"
+              className="w-full border border-gray-200/80 rounded-2xl px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-300 transition-all duration-200 bg-white/60 backdrop-blur-sm focus:bg-white hover:border-gray-300 pr-11"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors p-1.5 rounded-lg hover:bg-gray-50"
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
@@ -122,11 +126,11 @@ export default function AuthPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-sky-500 hover:bg-sky-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium py-3 rounded-xl text-sm transition-all duration-200 hover:shadow-md hover:shadow-sky-500/20 active:scale-[0.98]"
+          className="w-full bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-3.5 rounded-2xl text-sm transition-all duration-200 hover:shadow-xl hover:shadow-sky-400/30 active:scale-[0.98]"
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">
-              <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               {isLogin ? 'Signing in...' : 'Creating account...'}
             </span>
           ) : (
@@ -139,14 +143,14 @@ export default function AuthPage() {
           <button
             type="button"
             onClick={() => { setIsLogin(!isLogin); setEmail(''); setPassword('') }}
-            className="text-sky-500 hover:text-sky-600 font-medium transition-colors"
+            className="text-sky-500 hover:text-sky-600 font-semibold transition-colors underline-offset-2 hover:underline"
           >
             {isLogin ? 'Sign up free' : 'Sign in'}
           </button>
         </p>
       </form>
 
-      <p className="text-xs text-gray-400 mt-6">Powered by Gemini AI · Built on Supabase</p>
+      <p className="text-xs text-gray-300 mt-6">Powered by Gemini AI · Built on Supabase</p>
     </div>
   )
 }

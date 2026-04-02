@@ -2,22 +2,21 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { 
   Plus, MoreHorizontal, CheckCircle2, 
-  Circle, Clock, Layout, ArrowRight 
+  Circle, Layout, ArrowRight 
 } from 'lucide-react'
 
 export default function KanbanPage({ user, onToggleSidebar }) {
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
+  const [draggingOver, setDraggingOver] = useState(null)
 
   const columns = [
-    { id: 'todo', title: 'To Do', color: 'bg-gray-100 text-gray-600' },
-    { id: 'progress', title: 'In Progress', color: 'bg-sky-100 text-sky-600' },
-    { id: 'done', title: 'Completed', color: 'bg-emerald-100 text-emerald-600' }
+    { id: 'todo',     title: 'To Do',      color: 'text-gray-600',    bg: 'bg-gray-100/80',    dot: 'bg-gray-400',    ring: 'ring-gray-200' },
+    { id: 'progress', title: 'In Progress', color: 'text-sky-600',     bg: 'bg-sky-100/80',     dot: 'bg-sky-400',     ring: 'ring-sky-200' },
+    { id: 'done',     title: 'Completed',   color: 'text-emerald-600', bg: 'bg-emerald-100/80', dot: 'bg-emerald-400', ring: 'ring-emerald-200' }
   ]
 
-  useEffect(() => {
-    fetchTasks()
-  }, [])
+  useEffect(() => { fetchTasks() }, [])
 
   const fetchTasks = async () => {
     const { data } = await supabase.from('todos').select('*').order('created_at', { ascending: false })
@@ -26,80 +25,94 @@ export default function KanbanPage({ user, onToggleSidebar }) {
   }
 
   const updateStatus = async (taskId, newStatus) => {
-    // Optimistic Update
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: newStatus } : t))
     await supabase.from('todos').update({ status: newStatus }).eq('id', taskId)
   }
 
   return (
-    <div className="flex-1 bg-[#FBFBFB] flex flex-col h-full overflow-hidden">
+    <div className="flex-1 bg-gradient-to-br from-gray-50/80 via-white to-sky-50/20 flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+      <div className="px-6 py-4 border-b border-gray-100/80 flex items-center justify-between bg-white/70 backdrop-blur-xl shrink-0 shadow-sm shadow-gray-100/40">
         <div className="flex items-center gap-3">
-          <button onClick={onToggleSidebar} className="p-2 hover:bg-gray-100 rounded-lg md:hidden"><Layout size={18}/></button>
-          <h2 className="text-xl font-bold text-gray-900 font-['Poppins']">Project Board</h2>
+          <button onClick={onToggleSidebar} className="p-2 hover:bg-gray-100 rounded-xl md:hidden transition-all active:scale-95">
+            <Layout size={17} className="text-gray-500"/>
+          </button>
+          <h2 className="text-xl font-bold text-gray-900 font-['Poppins'] tracking-tight">Project Board</h2>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold text-gray-400 uppercase bg-gray-50 px-2 py-1 rounded">Visual Mode</span>
-        </div>
+        <span className="text-[10px] font-bold text-gray-400 uppercase bg-gray-50/80 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-gray-100">Visual Mode</span>
       </div>
 
       {/* Board Content */}
-      <div className="flex-1 overflow-x-auto p-6 flex gap-6 items-start">
-        {columns.map(col => (
-          <div key={col.id} className="w-80 shrink-0 flex flex-col max-h-full">
-            <div className="flex items-center justify-between mb-4 px-2">
-              <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${col.color}`}>
-                  {col.title}
-                </span>
-                <span className="text-xs font-bold text-gray-300">
-                  {tasks.filter(t => (t.status || 'todo') === col.id).length}
-                </span>
-              </div>
-              <button className="text-gray-300 hover:text-gray-600"><MoreHorizontal size={14}/></button>
-            </div>
-
-            <div 
-              className="flex-1 overflow-y-auto space-y-3 min-h-[200px] pb-10"
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => updateStatus(window.draggedTaskId, col.id)}
-            >
-              {tasks.filter(t => (t.status || 'todo') === col.id).map(task => (
-                <div
-                  key={task.id}
-                  draggable
-                  onDragStart={() => { window.draggedTaskId = task.id }}
-                  className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-sky-200 transition-all cursor-grab active:cursor-grabbing group relative"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-xs font-medium text-gray-700 leading-relaxed">{task.text}</p>
-                    <button 
-                      onClick={() => {
-                        const nextStatus = col.id === 'todo' ? 'progress' : 'done'
-                        if (col.id !== 'done') updateStatus(task.id, nextStatus)
-                      }}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-sky-50 rounded text-sky-500"
-                    >
-                      <ArrowRight size={14} />
-                    </button>
+      <div className="flex-1 overflow-x-auto p-6 flex gap-5 items-start">
+        {columns.map(col => {
+          const colTasks = tasks.filter(t => (t.status || 'todo') === col.id)
+          const isDragTarget = draggingOver === col.id
+          return (
+            <div key={col.id} className="w-80 shrink-0 flex flex-col max-h-full">
+              {/* Column header */}
+              <div className="flex items-center justify-between mb-4 px-1">
+                <div className="flex items-center gap-2">
+                  <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider ${col.bg} ${col.color} backdrop-blur-sm`}>
+                    <div className={`w-1.5 h-1.5 rounded-full ${col.dot}`} />
+                    {col.title}
                   </div>
-                  
-                  <div className="mt-4 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-gray-400">
-                      {task.completed ? <CheckCircle2 size={12} className="text-emerald-500"/> : <Circle size={12}/>}
-                      {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No date'}
+                  <span className="text-xs font-bold text-gray-300 tabular-nums">
+                    {colTasks.length}
+                  </span>
+                </div>
+                <button className="text-gray-200 hover:text-gray-500 transition-colors p-1 rounded-lg hover:bg-gray-100 active:scale-90">
+                  <MoreHorizontal size={14}/>
+                </button>
+              </div>
+
+              {/* Drop zone */}
+              <div 
+                className={`flex-1 overflow-y-auto space-y-3 min-h-[200px] pb-10 rounded-3xl transition-all duration-200 p-2 -m-2
+                  ${isDragTarget ? `ring-2 ${col.ring} bg-sky-50/30` : ''}
+                `}
+                onDragOver={(e) => { e.preventDefault(); setDraggingOver(col.id) }}
+                onDragLeave={() => setDraggingOver(null)}
+                onDrop={() => { updateStatus(window.draggedTaskId, col.id); setDraggingOver(null) }}
+              >
+                {colTasks.map(task => (
+                  <div
+                    key={task.id}
+                    draggable
+                    onDragStart={() => { window.draggedTaskId = task.id }}
+                    className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-gray-100/80 shadow-sm hover:shadow-lg hover:shadow-gray-100/60 hover:border-sky-100 hover:-translate-y-0.5 transition-all duration-200 cursor-grab active:cursor-grabbing active:shadow-xl active:shadow-sky-100/50 active:scale-[0.98] group"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-xs font-medium text-gray-700 leading-relaxed">{task.text}</p>
+                      <button 
+                        onClick={() => {
+                          const nextStatus = col.id === 'todo' ? 'progress' : 'done'
+                          if (col.id !== 'done') updateStatus(task.id, nextStatus)
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-all duration-200 p-1.5 hover:bg-sky-50 rounded-xl text-sky-400 hover:text-sky-600 active:scale-90 shrink-0"
+                      >
+                        <ArrowRight size={13} />
+                      </button>
+                    </div>
+                    
+                    <div className="mt-4 flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-gray-300">
+                        {task.completed
+                          ? <CheckCircle2 size={12} className="text-emerald-400"/>
+                          : <Circle size={12} className="text-gray-200"/>
+                        }
+                        {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No date'}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
-              <button className="w-full py-3 border-2 border-dashed border-gray-100 rounded-2xl text-gray-300 hover:text-sky-500 hover:border-sky-200 hover:bg-sky-50/30 transition-all flex items-center justify-center gap-2 text-xs font-bold">
-                <Plus size={14}/> Add Task
-              </button>
+                <button className="w-full py-3 border-2 border-dashed border-gray-100 rounded-2xl text-gray-300 hover:text-sky-500 hover:border-sky-200/60 hover:bg-sky-50/30 transition-all duration-200 flex items-center justify-center gap-2 text-xs font-bold active:scale-[0.97] group">
+                  <Plus size={13} className="group-hover:rotate-90 transition-transform duration-200"/> Add Task
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
