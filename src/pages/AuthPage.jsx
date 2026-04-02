@@ -148,6 +148,16 @@ export default function AuthPage() {
             {isLogin ? 'Sign up free' : 'Sign in'}
           </button>
         </p>
+
+        <div className="text-center mt-4">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="text-xs text-gray-400 hover:text-gray-600 font-medium transition-colors underline-offset-2 hover:underline"
+          >
+            ← Back to Home
+          </button>
+        </div>
       </form>
 
       <p className="text-xs text-gray-300 mt-6">Powered by Gemini AI · Built on Supabase</p>

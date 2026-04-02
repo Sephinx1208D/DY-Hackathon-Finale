@@ -10,9 +10,9 @@ export default function OverviewPage({ notes, user, onAction, onToggleSidebar })
     const fetchDashboardData = async () => {
       const { data: tasks } = await supabase
         .from('todos')
-        .select('completed')
+        .select('status')
         .eq('user_id', user.id)
-      const completedCount = tasks?.filter(t => t.completed).length || 0
+      const completedCount = tasks?.filter(t => t.status === 'done').length || 0
       setStats({ tasks: tasks?.length || 0, completed: completedCount, recentNotes: notes.slice(0, 3) })
     }
     if (user) fetchDashboardData()

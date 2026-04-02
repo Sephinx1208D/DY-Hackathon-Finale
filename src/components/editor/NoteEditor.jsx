@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Eye, EyeOff, Sparkles, Menu, Bold, Italic, Code, List, Minus, Save } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import EditorToolbar from './EditorToolbar'
 
 // Slash command definitions
 const SLASH_COMMANDS = [
@@ -199,23 +200,8 @@ export default function NoteEditor({ note, onUpdate, onToggleAI, onToggleSidebar
 
       {/* Formatting toolbar */}
       {!preview && (
-        <div className="flex items-center gap-1 px-4 sm:px-6 py-2 border-b border-gray-100/60 bg-white/70 backdrop-blur-sm shrink-0 overflow-x-auto">
-          {[
-            { icon: <Bold size={13}/>,   label: 'Bold',   action: () => insertFormat('**','**') },
-            { icon: <Italic size={13}/>, label: 'Italic', action: () => insertFormat('_','_')   },
-            { icon: <Code size={13}/>,   label: 'Code',   action: () => insertFormat('`','`')   },
-            { icon: <List size={13}/>,   label: 'List',   action: () => insertFormat('\n- ','') },
-            { icon: <Minus size={13}/>,  label: 'Rule',   action: () => insertFormat('\n---\n','') },
-          ].map(btn => (
-            <button
-              key={btn.label}
-              onClick={btn.action}
-              title={btn.label}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100/80 transition-all duration-150 active:scale-90"
-            >
-              {btn.icon}
-            </button>
-          ))}
+        <div className="px-4 sm:px-6 py-2 border-b border-gray-100/60 bg-white/70 backdrop-blur-sm shrink-0">
+          <EditorToolbar onInsert={insertFormat} />
           <div className="ml-auto text-[10px] text-gray-300 font-medium hidden sm:block">
             Type <kbd className="bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded text-[10px] font-mono">/</kbd> for commands
           </div>

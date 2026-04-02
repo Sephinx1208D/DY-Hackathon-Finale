@@ -8,7 +8,7 @@ export default function NoteItem({ note, active, onSelect, onDelete }) {
 
   return (
     <div
-      onClick={onSelect}
+      onClick={() => onSelect(note)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={`group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-all duration-150 ${
@@ -26,7 +26,7 @@ export default function NoteItem({ note, active, onSelect, onDelete }) {
       </div>
       {hovered && (
         <button
-          onClick={e => { e.stopPropagation(); onDelete() }}
+          onClick={(e) => { e.stopPropagation(); onDelete(note.id) }}
           className="p-1 hover:bg-red-50 hover:text-red-500 text-gray-400 rounded transition-colors shrink-0 ml-1"
         >
           <Trash2 size={11} />

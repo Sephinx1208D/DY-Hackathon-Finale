@@ -23,9 +23,7 @@ export default function DashboardPage() {
 
   // Don't auto-switch view on load; just set the active note silently
   useEffect(() => {
-    if (!loading && notes.filter(n => !n.is_deleted).length > 0 && !activeNote) {
-      setActiveNote(notes.filter(n => !n.is_deleted)[0])
-    }
+    // Removed auto-setting activeNote on load to keep overview clean
   }, [loading, notes])
 
   const handleCreateNew = async () => {

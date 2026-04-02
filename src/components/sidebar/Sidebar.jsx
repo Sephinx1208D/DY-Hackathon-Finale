@@ -138,7 +138,6 @@ export default function Sidebar({
                     active={activeNote?.id === note.id}
                     onSelect={onSelect}
                     onDelete={onDelete}
-                    onTogglePin={onTogglePin}
                   />
                 ))}
               </div>
@@ -150,7 +149,6 @@ export default function Sidebar({
                 active={activeNote?.id === note.id}
                 onSelect={onSelect}
                 onDelete={onDelete}
-                onTogglePin={onTogglePin}
               />
             ))}
             {visibleNotes.length === 0 && (
