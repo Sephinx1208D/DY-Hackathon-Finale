@@ -1,19 +1,16 @@
-import { useState } from 'react'
 import './App.css'
-
 
 function App() {
   return (
-    <div className="p-10" style={{textAlign:"center"}}>
-      <h1 className="text-3xl font-heading">
+    <div className="p-10 flex flex-col items-center justify-center min-h-screen">
+      <h1 className="text-5xl font-bold text-blue-600">
         OPTIMUS PRIME
       </h1>
-
-      <p className="mt-4 text-gray-600">
-        The Leader of the Autobots
+      <p className="mt-4 text-xl text-gray-600">
+        The Leader of The Autobots
       </p>
     </div>
   );
 }
 
-export default App
+export default App;

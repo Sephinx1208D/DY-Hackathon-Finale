@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "repository": {
-  "type": "git",
-  "url": "https://github.com/Sephinx1208D/DY-Hack-Finale.git"
+    "type": "git",
+    "url": "https://github.com/Sephinx1208D/DY-Hack-Finale.git"
   },
   "scripts": {
     "dev": "vite",
@@ -14,8 +14,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@google/genai": "^1.48.0",
+    "@supabase/supabase-js": "^2.101.1",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react-dom": "^19.2.4",
+    "tslib": "^2.8.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
