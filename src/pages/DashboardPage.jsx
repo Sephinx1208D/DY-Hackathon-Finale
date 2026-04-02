@@ -17,9 +17,11 @@ export default function DashboardPage() {
   const { notes, loading, createNote, updateNote, deleteNote, hardDeleteNote, restoreNote, togglePin } = useNotes(user)
   const { activeNote, setActiveNote, sidebarOpen, setSidebarOpen, aiPanelOpen, setAiPanelOpen } = useApp()
   const aiHook = useAI(user, activeNote?.id)
-  const [view, setView] = useState('notes')
+  // Default view is overview — not notes
+  const [view, setView] = useState('overview')
   const [deleteTarget, setDeleteTarget] = useState(null)
 
+  // Don't auto-switch view on load; just set the active note silently
   useEffect(() => {
     if (!loading && notes.filter(n => !n.is_deleted).length > 0 && !activeNote) {
       setActiveNote(notes.filter(n => !n.is_deleted)[0])
@@ -54,7 +56,11 @@ export default function DashboardPage() {
           notes={notes}
           loading={loading}
           activeNote={activeNote}
-          onSelect={note => { setView('notes'); setActiveNote(note); if (window.innerWidth < 768) setSidebarOpen(false) }}
+          onSelect={note => {
+            setView('notes')
+            setActiveNote(note)
+            if (window.innerWidth < 768) setSidebarOpen(false)
+          }}
           onCreate={handleCreateNew}
           onDelete={deleteNote}
           hardDeleteNote={hardDeleteNote}
@@ -109,29 +115,27 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Permanent Delete Confirmation Modal — glassmorphic */}
+      {/* Glassmorphic delete modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 bg-black/25 backdrop-blur-md z-50 flex items-center justify-center px-5 animate-in fade-in duration-200">
-          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl shadow-red-100/50 p-6 w-full max-w-sm border border-white/70 ring-1 ring-gray-100/50 animate-in zoom-in-95 duration-200">
-            <div className="w-12 h-12 bg-red-50/80 rounded-2xl flex items-center justify-center mb-4 shadow-sm shadow-red-100/40">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-md z-50 flex items-center justify-center px-5 animate-in fade-in duration-200">
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl shadow-red-100/40 p-6 w-full max-w-sm border border-white/70 ring-1 ring-gray-100/50 animate-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
               <Trash2 size={20} className="text-red-400" />
             </div>
-            <h3 className="text-base font-bold text-gray-900 mb-1 font-['Poppins']">
-              Delete permanently?
-            </h3>
+            <h3 className="text-base font-bold text-gray-900 mb-1 font-['Poppins']">Delete permanently?</h3>
             <p className="text-sm text-gray-400 mb-6 leading-relaxed">
               This page will be gone forever. There is no way to recover it after this.
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 text-sm font-medium text-gray-500 border border-gray-200/80 hover:border-gray-300 hover:bg-gray-50/80 py-3 rounded-2xl transition-all duration-200 active:scale-[0.98] backdrop-blur-sm"
+                className="flex-1 text-sm font-medium text-gray-500 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 py-3 rounded-2xl transition-all duration-200 active:scale-[0.98]"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeleteConfirm}
-                className="flex-1 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 py-3 rounded-2xl transition-all duration-200 active:scale-[0.98] shadow-md shadow-red-400/25 hover:shadow-lg hover:shadow-red-400/35"
+                className="flex-1 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 py-3 rounded-2xl transition-all duration-200 active:scale-[0.98] shadow-md shadow-red-400/25 hover:shadow-lg hover:shadow-red-400/30"
               >
                 Delete forever
               </button>

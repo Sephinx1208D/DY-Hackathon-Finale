@@ -4,23 +4,28 @@ export default function TrashPage({ notes, onRestore, onPermanentDelete, onToggl
   const deletedNotes = notes.filter(n => n.is_deleted)
 
   return (
-    <div className="flex-1 bg-gradient-to-br from-white via-gray-50/40 to-white flex flex-col h-full overflow-hidden">
+    <div className="flex-1 flex flex-col h-full overflow-hidden relative">
+      {/* Mesh background */}
+      <div className="absolute inset-0 -z-10" style={{
+        backgroundColor: '#fafafa',
+        backgroundImage: `
+          radial-gradient(ellipse at 0% 0%, rgba(239,68,68,0.04) 0%, transparent 50%),
+          linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px)
+        `,
+        backgroundSize: '100% 100%, 28px 28px, 28px 28px'
+      }} />
+
       {/* Header */}
-      <div className="px-4 sm:px-6 py-4 border-b border-gray-100/80 flex items-center gap-3 shrink-0 bg-white/70 backdrop-blur-xl shadow-sm shadow-gray-100/20">
-        <button
-          onClick={onToggleSidebar}
-          className="p-2 hover:bg-gray-100 rounded-xl transition-all md:hidden text-gray-400 active:scale-95"
-        >
+      <div className="px-4 sm:px-6 py-4 border-b border-gray-100/80 flex items-center gap-3 shrink-0 bg-white/70 backdrop-blur-xl shadow-sm relative z-10">
+        <button onClick={onToggleSidebar} className="p-2 hover:bg-gray-100 rounded-xl transition-all md:hidden text-gray-400 active:scale-95">
           <Menu size={17} />
         </button>
         <div className="flex-1 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-gray-900 font-['Poppins'] tracking-tight">Trash</h2>
             <p className="text-[11px] text-gray-400 mt-0.5">
-              {deletedNotes.length === 0
-                ? 'No deleted pages'
-                : `${deletedNotes.length} deleted page${deletedNotes.length > 1 ? 's' : ''}`
-              }
+              {deletedNotes.length === 0 ? 'No deleted pages' : `${deletedNotes.length} deleted page${deletedNotes.length > 1 ? 's' : ''}`}
             </p>
           </div>
           {deletedNotes.length > 0 && (
@@ -32,10 +37,10 @@ export default function TrashPage({ notes, onRestore, onPermanentDelete, onToggl
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10 relative z-10">
         {deletedNotes.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center">
-            <div className="w-16 h-16 bg-gray-50/80 backdrop-blur-sm rounded-3xl flex items-center justify-center mb-4 border border-gray-100/80 shadow-sm">
+            <div className="w-16 h-16 bg-white/80 backdrop-blur-sm rounded-3xl flex items-center justify-center mb-4 border border-gray-100/80 shadow-sm">
               <ArchiveX size={26} className="text-gray-200" />
             </div>
             <p className="text-sm font-semibold text-gray-400 mb-1">Trash is empty</p>
@@ -44,10 +49,7 @@ export default function TrashPage({ notes, onRestore, onPermanentDelete, onToggl
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {deletedNotes.map(note => (
-              <div
-                key={note.id}
-                className="p-5 bg-white/60 backdrop-blur-sm border border-gray-100/80 rounded-3xl group hover:border-gray-200/60 hover:shadow-lg hover:shadow-gray-100/50 transition-all duration-300 hover:-translate-y-0.5"
-              >
+              <div key={note.id} className="p-5 bg-white/70 backdrop-blur-sm border border-gray-100/80 rounded-3xl group hover:border-gray-200/60 hover:shadow-lg hover:shadow-gray-100/50 transition-all duration-300 hover:-translate-y-0.5">
                 <div className="flex items-start justify-between mb-4">
                   <div className="p-2 bg-gray-50/80 rounded-xl shadow-sm border border-gray-100/60">
                     <FileText size={15} className="text-gray-300" />
@@ -69,20 +71,12 @@ export default function TrashPage({ notes, onRestore, onPermanentDelete, onToggl
                     </button>
                   </div>
                 </div>
-
-                <h4 className="font-bold text-gray-600 truncate text-sm mb-1">
-                  {note.title || 'Untitled'}
-                </h4>
+                <h4 className="font-bold text-gray-600 truncate text-sm mb-1">{note.title || 'Untitled'}</h4>
                 <p className="text-[10px] text-gray-400 leading-relaxed line-clamp-2">
-                  {note.content
-                    ? note.content.replace(/[#*`_>-]/g, '').slice(0, 80) + '...'
-                    : 'No content'
-                  }
+                  {note.content ? note.content.replace(/[#*`_>-]/g, '').slice(0, 80) + '...' : 'No content'}
                 </p>
                 <div className="mt-3 pt-3 border-t border-gray-100/80">
-                  <p className="text-[10px] text-gray-300 font-medium">
-                    Deleted · hover to restore or delete
-                  </p>
+                  <p className="text-[10px] text-gray-300 font-medium">Deleted · hover to restore or delete</p>
                 </div>
               </div>
             ))}

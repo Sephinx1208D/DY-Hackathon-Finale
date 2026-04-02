@@ -1,164 +1,183 @@
+import { useApp } from '../../context/AppContext'
+import { useAuth } from '../../hooks/useAuth'
+import NoteItem from './NoteItem'
+import SearchBar from './SearchBar'
 import { useState } from 'react'
-import { Plus, Trash2, FileText, LogOut, PenLine, Star, Calendar, ChevronDown, ChevronRight, LayoutDashboard, Archive, Columns4, RotateCcw, X } from 'lucide-react'
+import {
+  Plus, LayoutDashboard, KanbanSquare,
+  Calendar, Trash2, LogOut, Star, PenLine
+} from 'lucide-react'
 
-export default function Sidebar({ notes, activeNote, onSelect, onCreate, onDelete, onSignOut, user, currentView, setView, hardDeleteNote, restoreNote }) {
-  const [showNotes, setShowNotes] = useState(true)
+export default function Sidebar({
+  notes, loading, activeNote, onSelect, onCreate,
+  onDelete, hardDeleteNote, restoreNote, onTogglePin,
+  onSignOut, user, currentView, setView
+}) {
+  const [search, setSearch] = useState('')
 
-  const activeNotes = (notes || []).filter(n => !n.is_deleted)
-  const trashedNotes = (notes || []).filter(n => n.is_deleted)
-  const pinned = activeNotes.filter(n => n.is_pinned)
-  const regular = activeNotes.filter(n => !n.is_pinned)
+  const deletedCount = notes.filter(n => n.is_deleted).length
+  const visibleNotes = notes
+    .filter(n => !n.is_deleted)
+    .filter(n =>
+      !search ||
+      n.title?.toLowerCase().includes(search.toLowerCase()) ||
+      n.content?.toLowerCase().includes(search.toLowerCase())
+    )
 
-  const NavButton = ({ icon: Icon, label, viewId, badge }) => (
-    <button
-      onClick={() => setView(viewId)}
-      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all mb-0.5 border ${
-        currentView === viewId
-          ? 'bg-sky-50 text-sky-600 border-sky-100 shadow-sm'
-          : 'text-gray-500 border-transparent hover:bg-gray-100'
-      }`}
-    >
-      <div className="flex items-center gap-3">
-        <Icon size={14} /> {label}
-      </div>
-      {badge > 0 && (
-        <span className="text-[9px] font-bold bg-red-100 text-red-500 px-1.5 py-0.5 rounded-full">{badge}</span>
-      )}
-    </button>
-  )
+  const pinned = visibleNotes.filter(n => n.is_pinned)
+  const regular = visibleNotes.filter(n => !n.is_pinned)
 
-  const NoteItem = ({ n }) => (
-    <div className={`group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-[12px] font-medium transition-all ${
-      activeNote?.id === n.id && currentView === 'notes'
-        ? 'bg-white shadow-sm border border-gray-200 text-sky-600'
-        : 'text-gray-500 hover:bg-gray-100 border border-transparent'
-    }`}>
-      <div
-        onClick={() => { setView('notes'); onSelect(n) }}
-        className="flex items-center gap-2 truncate flex-1 min-w-0"
-      >
-        {n.is_pinned
-          ? <Star size={11} className="text-amber-400 fill-amber-400 shrink-0" />
-          : <FileText size={11} className="text-gray-400 shrink-0 group-hover:text-sky-500 transition-colors" />
-        }
-        <span className="truncate">{n.title || 'Untitled'}</span>
-      </div>
-      <button
-        onClick={e => { e.stopPropagation(); onDelete(n.id) }}
-        className="opacity-0 group-hover:opacity-100 p-1.5 hover:bg-red-50 hover:text-red-500 text-gray-400 rounded-lg transition-all shrink-0"
-        title="Move to trash"
-      >
-        <Trash2 size={11} />
-      </button>
-    </div>
-  )
-
-  const TrashItem = ({ n }) => (
-    <div className="group flex items-center justify-between px-3 py-2 rounded-lg text-[12px] font-medium text-gray-400 hover:bg-gray-100 transition-all border border-transparent">
-      <div className="flex items-center gap-2 truncate flex-1 min-w-0">
-        <FileText size={11} className="text-gray-300 shrink-0" />
-        <span className="truncate line-through">{n.title || 'Untitled'}</span>
-      </div>
-      <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 shrink-0">
-        <button
-          onClick={e => { e.stopPropagation(); restoreNote(n.id) }}
-          className="p-1.5 hover:bg-green-50 hover:text-green-500 text-gray-400 rounded-lg transition-all"
-          title="Restore"
-        >
-          <RotateCcw size={10} />
-        </button>
-        <button
-          onClick={e => { e.stopPropagation(); hardDeleteNote(n.id) }}
-          className="p-1.5 hover:bg-red-50 hover:text-red-500 text-gray-400 rounded-lg transition-all"
-          title="Delete permanently"
-        >
-          <X size={10} />
-        </button>
-      </div>
-    </div>
-  )
+  const navItems = [
+    { id: 'overview', label: 'Overview',    icon: <LayoutDashboard size={15}/> },
+    { id: 'kanban',   label: 'Board',       icon: <KanbanSquare size={15}/>    },
+    { id: 'calendar', label: 'Calendar',    icon: <Calendar size={15}/>        },
+  ]
 
   return (
-    <div className="h-screen flex flex-col bg-[#FBFBFB] border-r border-gray-200 w-64 shrink-0 font-['Inter']">
-      {/* Logo */}
-      <div className="p-4 flex items-center gap-3 border-b border-gray-100">
-        <div className="w-8 h-8 bg-sky-500 rounded-xl flex items-center justify-center shadow-lg shadow-sky-500/20">
-          <PenLine size={16} className="text-white" />
+    <div className="w-64 h-full flex flex-col relative overflow-hidden shrink-0 border-r border-gray-100/80">
+      {/* Sidebar mesh background */}
+      <div className="absolute inset-0 -z-10" style={{
+        backgroundColor: '#f8faff',
+        backgroundImage: `
+          radial-gradient(ellipse at 0% 0%, rgba(14,165,233,0.07) 0%, transparent 60%),
+          radial-gradient(ellipse at 100% 100%, rgba(99,102,241,0.05) 0%, transparent 60%),
+          linear-gradient(rgba(14,165,233,0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(14,165,233,0.025) 1px, transparent 1px)
+        `,
+        backgroundSize: '100% 100%, 100% 100%, 24px 24px, 24px 24px'
+      }} />
+
+      {/* Logo / top */}
+      <div className="px-4 pt-5 pb-3 shrink-0">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-7 h-7 bg-gradient-to-br from-sky-400 to-sky-600 rounded-lg flex items-center justify-center shadow-md shadow-sky-300/30">
+            <PenLine size={12} className="text-white" />
+          </div>
+          <span className="font-bold text-gray-900 font-['Poppins'] text-sm tracking-tight">Notiq</span>
         </div>
-        <span className="font-bold text-gray-900 text-base font-['Poppins'] tracking-tight">Notiq</span>
+        <SearchBar value={search} onChange={setSearch} />
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1 scrollbar-hide">
-        {/* Nav */}
-        <div className="mb-3">
-          <p className="px-3 py-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Main Menu</p>
-          <NavButton icon={LayoutDashboard} label="Overview" viewId="overview" />
-          <NavButton icon={Columns4} label="Kanban Board" viewId="kanban" />
-          <NavButton icon={Calendar} label="Task Calendar" viewId="calendar" />
-          <NavButton icon={Archive} label="Trash" viewId="trash" badge={trashedNotes.length} />
-        </div>
-
-        {/* Notes section */}
-        <div>
+      {/* Nav */}
+      <div className="px-3 py-2 shrink-0 space-y-0.5">
+        {navItems.map(item => (
           <button
-            onClick={() => setShowNotes(!showNotes)}
-            className="w-full flex items-center justify-between px-3 py-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest hover:text-gray-600 transition-colors"
+            key={item.id}
+            onClick={() => setView(item.id)}
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 group
+              ${currentView === item.id
+                ? 'bg-sky-500/10 text-sky-600 shadow-sm'
+                : 'text-gray-500 hover:bg-white/70 hover:text-gray-800 hover:shadow-sm'
+              }
+            `}
           >
-            <span>Your Workspace</span>
-            {showNotes ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            <span className={`transition-colors ${currentView === item.id ? 'text-sky-500' : 'text-gray-400 group-hover:text-gray-600'}`}>
+              {item.icon}
+            </span>
+            {item.label}
           </button>
+        ))}
 
-          {showNotes && (
-            <div className="mt-1 space-y-0.5">
-              <button
-                onClick={onCreate}
-                className="w-full flex items-center gap-2 text-sky-600 bg-sky-50/80 hover:bg-sky-100 text-[11px] font-bold px-3 py-2.5 rounded-xl mb-2 border border-sky-100 transition-all active:scale-[0.98]"
-              >
-                <Plus size={14} /> New Page
-              </button>
-
-              {/* Trash view */}
-              {currentView === 'trash' ? (
-                trashedNotes.length === 0 ? (
-                  <p className="text-[11px] text-gray-400 text-center py-6 px-3">Trash is empty</p>
-                ) : (
-                  trashedNotes.map(n => <TrashItem key={n.id} n={n} />)
-                )
-              ) : (
-                <>
-                  {pinned.length > 0 && (
-                    <>
-                      <p className="px-3 py-1 text-[9px] font-bold text-amber-400 uppercase tracking-widest">Pinned</p>
-                      {pinned.map(n => <NoteItem key={n.id} n={n} />)}
-                      <div className="my-1.5 border-t border-gray-100" />
-                    </>
-                  )}
-                  {regular.map(n => <NoteItem key={n.id} n={n} />)}
-                  {activeNotes.length === 0 && (
-                    <p className="text-[11px] text-gray-400 text-center py-6 px-3">No pages yet</p>
-                  )}
-                </>
-              )}
-            </div>
+        {/* Trash */}
+        <button
+          onClick={() => setView('trash')}
+          className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 group
+            ${currentView === 'trash'
+              ? 'bg-red-50 text-red-500'
+              : 'text-gray-500 hover:bg-white/70 hover:text-gray-800 hover:shadow-sm'
+            }
+          `}
+        >
+          <Trash2 size={15} className={currentView === 'trash' ? 'text-red-400' : 'text-gray-400 group-hover:text-gray-600'} />
+          Trash
+          {deletedCount > 0 && (
+            <span className="ml-auto bg-red-100 text-red-500 text-[10px] font-black px-1.5 py-0.5 rounded-full">
+              {deletedCount}
+            </span>
           )}
+        </button>
+      </div>
+
+      <div className="mx-3 my-2 h-px bg-gray-100/80 shrink-0" />
+
+      {/* Notes section */}
+      <div className="flex items-center justify-between px-4 py-1.5 shrink-0">
+        {/* Heading: no icon, bigger, blue dot */}
+        <div className="flex items-center gap-1.5">
+          <span className="text-sm font-bold text-gray-800 font-['Poppins'] tracking-tight">Notes</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block mb-0.5" />
         </div>
+        <button
+          onClick={onCreate}
+          className="w-6 h-6 rounded-lg bg-sky-500/10 hover:bg-sky-500 text-sky-500 hover:text-white flex items-center justify-center transition-all duration-200 active:scale-90 shadow-sm hover:shadow-md hover:shadow-sky-400/25"
+        >
+          <Plus size={13} />
+        </button>
+      </div>
+
+      {/* Notes list */}
+      <div className="flex-1 overflow-y-auto px-2 pb-2">
+        {loading ? (
+          <div className="space-y-2 px-2 pt-2">
+            {[1,2,3].map(i => (
+              <div key={i} className="h-10 bg-gray-100/60 rounded-xl animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <>
+            {pinned.length > 0 && (
+              <div className="mb-1">
+                <div className="flex items-center gap-1.5 px-2 py-1.5">
+                  <Star size={10} className="text-amber-400 fill-amber-400" />
+                  <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Pinned</span>
+                </div>
+                {pinned.map(note => (
+                  <NoteItem
+                    key={note.id}
+                    note={note}
+                    active={activeNote?.id === note.id}
+                    onSelect={onSelect}
+                    onDelete={onDelete}
+                    onTogglePin={onTogglePin}
+                  />
+                ))}
+              </div>
+            )}
+            {regular.map(note => (
+              <NoteItem
+                key={note.id}
+                note={note}
+                active={activeNote?.id === note.id}
+                onSelect={onSelect}
+                onDelete={onDelete}
+                onTogglePin={onTogglePin}
+              />
+            ))}
+            {visibleNotes.length === 0 && (
+              <div className="text-center py-8">
+                <p className="text-xs text-gray-300 font-medium">No notes yet</p>
+                <button onClick={onCreate} className="mt-2 text-xs text-sky-400 hover:text-sky-500 font-semibold transition-colors">
+                  Create one
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {/* User footer */}
-      <div className="p-3 border-t border-gray-100">
-        <div className="flex items-center justify-between bg-white p-2.5 rounded-2xl border border-gray-100 shadow-sm">
-          <div className="flex items-center gap-2 overflow-hidden px-1">
-            <div className="w-7 h-7 bg-gradient-to-br from-sky-400 to-blue-600 rounded-xl flex items-center justify-center text-white text-[10px] font-black shrink-0">
-              {user?.email?.[0].toUpperCase()}
-            </div>
-            <span className="text-[11px] font-bold text-gray-700 truncate">{user?.email?.split('@')[0]}</span>
+      <div className="px-3 py-3 border-t border-gray-100/80 shrink-0 bg-white/40 backdrop-blur-sm">
+        <div className="flex items-center gap-2.5 px-2 py-2 rounded-2xl hover:bg-white/70 transition-all group">
+          <div className="w-7 h-7 bg-gradient-to-br from-sky-400 to-sky-600 rounded-xl flex items-center justify-center text-white text-[10px] font-bold shadow-sm shadow-sky-300/30 shrink-0">
+            {user?.email?.[0]?.toUpperCase()}
           </div>
+          <span className="text-[11px] text-gray-500 font-medium truncate flex-1">{user?.email}</span>
           <button
             onClick={onSignOut}
-            className="p-2 hover:bg-red-50 hover:text-red-500 text-gray-400 rounded-xl transition-colors"
+            className="text-gray-300 hover:text-red-400 transition-colors active:scale-90 opacity-0 group-hover:opacity-100"
             title="Sign out"
           >
-            <LogOut size={14} />
+            <LogOut size={13} />
           </button>
         </div>
       </div>
