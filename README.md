@@ -1,7 +1,3 @@
-This is a comprehensive, professional `README.md` designed to make your project look like a top-tier SaaS product. It includes a feature breakdown, tech stack, and clear setup instructions.
-
------
-
 #  Notiq — The Ultimate AI-Powered Workspace
 
 **Notiq** is a high-performance, minimalist workspace designed for the modern thinker. It combines the structured power of **Kanban boards**, the flexibility of **Markdown notes**, and the intelligence of **Gemini AI** into one seamless, real-time experience.
